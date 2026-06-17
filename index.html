@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTM Tracker — Time PMM | RD Station</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+
+  :root {
+    --rd-navy:#0D2B52; --rd-blue:#0066FF; --rd-blue-dark:#0047CC; --rd-blue-light:#E8F0FF;
+    --rd-cyan:#00C7E6; --rd-green:#00C46A; --rd-orange:#FF5A1F; --rd-red:#FF3B3B;
+    --bg:#F4F6FA; --card:#FFFFFF; --text:#0D1B2A; --text-2:#5A6A7A; --text-3:#94A3B8;
+    --border:#E2E8F0; --shadow-card:0 2px 8px rgba(0,102,255,0.06),0 1px 3px rgba(0,0,0,0.06);
+    --r:12px; --sidebar-w:262px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#0047CC 0%,#0066FF 60%,#2980FF 100%);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,102,255,0.25);}
+  .header-left{display:flex;align-items:center;gap:14px;}
+  .header-logo img{height:24px;display:block;filter:brightness(0) invert(1);}
+  .header-vdiv{width:1px;height:20px;background:rgba(255,255,255,0.25);}
+  .header-subtitle{color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;}
+  .sidebar-toggle{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.15s;flex-shrink:0;}
+  .sidebar-toggle:hover{background:rgba(255,255,255,0.25);}
+  .sidebar-toggle svg{width:16px;height:16px;}
+
+  /* MAIN SECTION TABS (P1 / Narrativas) */
+  .main-tabs{display:flex;align-items:center;gap:4px;margin-left:8px;}
+  .main-tab{padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;white-space:nowrap;}
+  .main-tab:hover{background:rgba(255,255,255,0.2);color:#fff;}
+  .main-tab.active{background:#fff;color:var(--rd-blue);border-color:#fff;}
+
+  /* LAYOUT */
+  .layout{display:flex;height:calc(100vh - 60px);}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);overflow-y:auto;padding:0;display:flex;flex-direction:column;gap:0;transition:width 0.22s ease,min-width 0.22s ease,padding 0.22s ease,opacity 0.18s ease;flex-shrink:0;}
+  .sidebar.collapsed{width:0;min-width:0;padding:0;opacity:0;overflow:hidden;border:none;}
+  .sidebar::-webkit-scrollbar{width:3px;} .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  .sidebar-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-3);padding:0 6px;white-space:nowrap;}
+  .filter-group{display:flex;flex-direction:column;gap:2px;}
+  .filter-label{font-size:11px;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:5px;margin-bottom:4px;padding:0 6px;white-space:nowrap;}
+  /* Collapsible filter blocks */
+  .fblock{border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--card);}
+  #sidebar-p1,.sidebar-narrativas-inner{display:flex;flex-direction:column;gap:10px;padding:14px 10px;}
+  #sidebar-p1{padding:14px 10px;}
+  #sidebar-narrativas{padding:14px 10px;display:flex;flex-direction:column;gap:10px;}
+  .fblock-header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;user-select:none;background:transparent;transition:background 0.12s;}
+  .fblock-header:hover{background:#F7F9FC;}
+  .fblock-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-2);}
+  .fblock-chevron{color:var(--text-3);transition:transform 0.2s;flex-shrink:0;}
+  .fblock.collapsed .fblock-chevron{transform:rotate(-90deg);}
+  .fblock-body{padding:4px 8px 10px;display:flex;flex-direction:column;gap:2px;}
+  .fblock.collapsed .fblock-body{display:none;}
+  .fc-clear-wrap{padding:4px 6px;}
+  .filter-btn{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text-2);transition:all 0.12s;border:1px solid transparent;background:transparent;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Inter',sans-serif;}
+  .filter-btn:hover{background:var(--rd-blue-light);color:var(--rd-blue);}
+  .filter-btn.active{background:var(--rd-blue-light);color:var(--rd-blue);border-color:rgba(0,102,255,0.2);font-weight:600;}
+  .filter-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--text-3);}
+  .sidebar-divider{height:1px;background:var(--border);margin:2px 4px;flex-shrink:0;}
+  .filter-clear{font-size:11px;color:var(--rd-blue);cursor:pointer;font-weight:600;padding:4px 6px;display:inline-block;white-space:nowrap;}
+  .filter-clear:hover{text-decoration:underline;}
+
+  /* MAIN */
+  .main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0;}
+
+  /* P1 SECTION */
+  .p1-section{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+
+  .scroll-area{flex:1;overflow-y:auto;min-height:0;}
+  .scroll-area::-webkit-scrollbar{width:5px;} .scroll-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  .content{padding:20px 24px;}
+
+  /* PROJECT HEADER */
+  .project-header{background:var(--rd-navy);border-radius:var(--r);padding:20px 24px;margin-bottom:16px;box-shadow:0 4px 20px rgba(13,43,82,0.18);display:flex;gap:16px;align-items:flex-start;position:relative;overflow:hidden;}
+  .project-header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,199,230,0.1),transparent 70%);pointer-events:none;}
+  .project-icon{width:46px;height:46px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);}
+  .project-meta{flex:1;min-width:0;}
+  .product-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.8px;}
+  .project-meta h2{font-size:17px;font-weight:800;color:#fff;margin-bottom:8px;}
+  .project-summary{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,0.62);}
+  .project-desc{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,0.62);}
+  .project-desc .ph-oportunidade{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);}
+  .project-desc .ph-oportunidade strong{color:rgba(255,255,255,0.85);}
+  .project-desc .narr-ben-line{color:rgba(255,255,255,0.65);}
+  .project-desc .narr-ben-tag{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);border:none;}
+
+  /* KPI CARDS */
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}
+  .kpi-card{background:var(--card);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow-card);border:1px solid var(--border);}
+  .kpi-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);}
+  .kpi-value{font-size:26px;font-weight:800;color:var(--text);line-height:1;margin:5px 0 3px;}
+  .kpi-sub{font-size:10px;color:var(--text-2);font-weight:500;}
+  .kpi-progress{height:3px;border-radius:2px;background:var(--border);margin-top:8px;overflow:hidden;}
+  .kpi-progress-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--rd-green),var(--rd-cyan));}
+
+  /* TABLE */
+  .table-wrap{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;}
+  .table-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .table-header h3{font-size:13px;font-weight:700;color:var(--text);}
+  .action-count{font-size:11px;color:var(--text-3);font-weight:500;}
+  table{width:100%;border-collapse:collapse;}
+  thead tr{background:#F7F9FC;}
+  th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-3);padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+  td{padding:11px 14px;font-size:12px;border-bottom:1px solid #F1F5F9;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#FAFBFF;}
+  .action-name{font-weight:600;color:var(--text);max-width:220px;line-height:1.4;}
+  .channel-tag{display:inline-block;font-size:10px;font-weight:500;padding:3px 8px;border-radius:6px;background:#F1F5F9;color:var(--text-2);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;}
+  .date-cell{font-size:11px;color:var(--text-2);white-space:nowrap;}
+  .kpi-cell{font-size:11px;color:var(--text-2);max-width:150px;line-height:1.4;}
+  .audience-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--rd-blue-light);color:var(--rd-blue);white-space:nowrap;}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px;}
+  .subtable-group-header td{background:var(--rd-blue-light)!important;color:var(--rd-blue);font-size:11px;font-weight:700;padding:7px 14px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(0,102,255,0.15)!important;}
+
+  /* STATUS */
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+  .status-dot{width:5px;height:5px;border-radius:50%;}
+  .s-planejado{background:#EFF6FF;color:#2563EB;} .s-planejado .status-dot{background:#2563EB;}
+  .s-em-producao{background:#FFF7ED;color:#EA580C;} .s-em-producao .status-dot{background:#EA580C;}
+  .s-concluido{background:#F0FDF4;color:#16A34A;} .s-concluido .status-dot{background:#16A34A;}
+  .s-nao-iniciado{background:#F8FAFC;color:#64748B;} .s-nao-iniciado .status-dot{background:#94A3B8;}
+  .s-atrasado{background:#FFF1F2;color:#DC2626;} .s-atrasado .status-dot{background:#DC2626;animation:blink 1.5s infinite;}
+  .s-despriorizado{background:#FAF5FF;color:#7C3AED;} .s-despriorizado .status-dot{background:#7C3AED;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  /* PERF BADGE */
+  .perf-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+  .perf-pos{background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;}
+  .perf-neu{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;}
+  .perf-neg{background:#FFF1F2;color:#DC2626;border:1px solid #FECADA;}
+  .perf-na{background:#F8FAFC;color:#94A3B8;border:1px solid var(--border);font-style:italic;}
+
+  /* PRODUCT TAGS */
+  .prod-marketing{color:#0066FF;background:#E8F0FF;border:1px solid rgba(0,102,255,0.2);}
+  .prod-vendas{color:#16A34A;background:#F0FDF4;border:1px solid rgba(22,163,74,0.2);}
+  .prod-atendimento{color:#EA580C;background:#FFF7ED;border:1px solid rgba(234,88,12,0.2);}
+  .prod-plataforma{color:#7C3AED;background:#FAF5FF;border:1px solid rgba(124,58,237,0.2);}
+  .prod-pagamentos{color:#DC2626;background:#FFF1F2;border:1px solid rgba(220,38,38,0.2);}
+  .icon-marketing{background:#E8F0FF;border:1px solid rgba(0,102,255,0.15);}
+  .icon-vendas{background:#F0FDF4;border:1px solid rgba(22,163,74,0.15);}
+  .icon-atendimento{background:#FFF7ED;border:1px solid rgba(234,88,12,0.15);}
+  .icon-plataforma{background:#FAF5FF;border:1px solid rgba(124,58,237,0.15);}
+  .icon-pagamentos{background:#FFF1F2;border:1px solid rgba(220,38,38,0.15);}
+  .prod-multiproduto{color:#0891B2;background:#ECFEFF;border:1px solid rgba(8,145,178,0.2);}
+  .icon-multiproduto{background:#ECFEFF;border:1px solid rgba(8,145,178,0.15);}
+
+  /* RESULTADO */
+  .resultado-wrap{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;}
+  .resultado-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .resultado-header h3{font-size:13px;font-weight:700;color:var(--text);}
+  .ri-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;}
+  .resultado-body{padding:16px 18px;}
+  .resultado-sentiment{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);}
+  .sentiment-icon{font-size:24px;flex-shrink:0;margin-top:1px;}
+  .sentiment-text h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+  .sentiment-text p{font-size:12px;line-height:1.65;color:var(--text-2);}
+  .sentiment-positive{background:#F0FDF4;border-color:#BBF7D0;} .sentiment-positive h4{color:#16A34A;}
+  .sentiment-neutral{background:#FFFBEB;border-color:#FDE68A;} .sentiment-neutral h4{color:#B45309;}
+  .sentiment-negative{background:#FFF1F2;border-color:#FECACA;} .sentiment-negative h4{color:#DC2626;}
+
+  /* RESULTADOS SECTION (MQL/Vendas/Receita) */
+  .resultados-section{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;}
+  .resultados-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .resultados-header h3{font-size:13px;font-weight:700;color:var(--text);}
+  .resultados-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:0;}
+  .res-card{padding:18px 20px;border-right:1px solid var(--border);}
+  .res-card:last-child{border-right:none;}
+
+  .res-funnel{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:28px;}
+  .funnel-step{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--rd-blue);background:var(--rd-blue-light);padding:3px 9px;border-radius:20px;}
+  .funnel-arrow{color:var(--text-3);font-size:14px;font-weight:400;padding:0 1px;}
+  .funnel-empty{font-size:11px;color:var(--text-3);font-style:italic;}
+  .res-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);margin-bottom:6px;}
+  .res-value{font-size:22px;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px;}
+  .res-comparativo{font-size:12px;line-height:1.6;margin-top:6px;font-weight:500;}
+  .res-note{font-size:11px;color:var(--text-3);margin-top:4px;}
+
+  /* POWER BI */
+  .pbi-wrap{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;}
+  .pbi-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .pbi-header h3{font-size:13px;font-weight:700;color:var(--text);}
+  .pbi-badge-wip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;animation:pulse-wip 2.5s ease-in-out infinite;}
+  @keyframes pulse-wip{0%,100%{opacity:1}50%{opacity:0.6}}
+  .pbi-dot{width:6px;height:6px;border-radius:50%;background:#EA580C;}
+  .pbi-body{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 24px;background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(0,102,255,0.025) 8px,rgba(0,102,255,0.025) 16px);}
+  .pbi-icon{width:52px;height:52px;background:var(--rd-blue-light);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+  .pbi-icon svg{width:28px;height:28px;color:var(--rd-blue);}
+  .pbi-msg{text-align:center;}
+  .pbi-msg h4{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;}
+  .pbi-msg p{font-size:12px;color:var(--text-3);line-height:1.5;max-width:340px;}
+  .pbi-progress-outer{width:280px;height:4px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .pbi-progress-inner{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--rd-blue),var(--rd-cyan));animation:shimmer 2s ease-in-out infinite;}
+  @keyframes shimmer{0%{width:20%}50%{width:65%}100%{width:20%}}
+
+  /* ── NARRATIVAS SECTION ── */
+  .narr-section{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+
+  .narr-scroll{flex:1;overflow-y:auto;padding:20px 24px;}
+  .narr-scroll::-webkit-scrollbar{width:5px;} .narr-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+  /* NARRATIVE CARD */
+  .narr-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-card);margin-bottom:14px;overflow:hidden;}
+  .narr-card-header{padding:16px 20px;display:flex;align-items:flex-start;gap:14px;cursor:pointer;transition:background 0.12s;}
+  .narr-card-header:hover{background:#FAFBFF;}
+  .narr-icon-wrap{flex-shrink:0;margin-top:2px;}
+  .gtm-total-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;animation:glow-green 2.5s ease-in-out infinite;}
+  @keyframes glow-green{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}50%{box-shadow:0 0 0 4px rgba(22,163,74,0.15)}}
+  .gtm-partial-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;animation:glow-orange 2.5s ease-in-out infinite;}
+  @keyframes glow-orange{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,0)}50%{box-shadow:0 0 0 4px rgba(194,65,12,0.12)}}
+  .gtm-pending-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;}
+  .gtm-no-key-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#F8FAFC;color:#94A3B8;border:1px solid var(--border);}
+  .narr-meta{flex:1;min-width:0;}
+  .narr-title-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .narr-title{font-size:14px;font-weight:800;color:var(--text);}
+  .narr-impacto{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;}
+  .imp-alto{color:#DC2626;background:#FFF1F2;border-color:#FECACA;}
+  .imp-medio{color:#EA580C;background:#FFF7ED;border-color:#FED7AA;}
+  .imp-baixo{color:#64748B;background:#F8FAFC;border-color:var(--border);}
+  .narr-alavanca{font-size:10px;color:var(--text-3);font-weight:500;margin-bottom:8px;}
+  .narr-desc{font-size:12px;line-height:1.6;color:var(--text-2);}
+  .narr-desc strong{color:var(--text);font-weight:600;}
+  .narr-chevron{color:var(--text-3);transition:transform 0.2s;flex-shrink:0;margin-top:4px;}
+  .narr-card.open .narr-chevron{transform:rotate(180deg);}
+  .narr-deliveries{border-top:1px solid var(--border);display:none;}
+  .narr-card.open .narr-deliveries{display:block;}
+  .narr-deliveries-header{padding:10px 20px;background:#F7F9FC;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .narr-deliveries-header span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-3);}
+  .delivery-row{display:grid;grid-template-columns:1fr 100px 130px 90px;gap:8px;padding:10px 20px;border-bottom:1px solid #F1F5F9;align-items:center;}
+  .delivery-row:last-child{border-bottom:none;}
+  .delivery-row:hover{background:#FAFBFF;}
+  .delivery-name{font-size:12px;font-weight:500;color:var(--text);line-height:1.4;}
+  .delivery-unlock-done{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;}
+  .delivery-unlock-pending{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;}
+  .delivery-date{font-size:11px;color:var(--text-2);}
+  .delivery-quarter{font-size:10px;color:var(--text-3);}
+
+  /* Narrativa status badges */
+  .ns-entregue{background:#F0FDF4;color:#16A34A;} .ns-entregue .status-dot{background:#16A34A;}
+  .ns-ontrack{background:#EFF6FF;color:#2563EB;} .ns-ontrack .status-dot{background:#2563EB;}
+  .ns-atencao{background:#FFFBEB;color:#B45309;} .ns-atencao .status-dot{background:#CA8A04;}
+  .ns-voando{background:#F0FDF4;color:#16A34A;} .ns-voando .status-dot{background:#16A34A;}
+  .ns-notstarted{background:#F8FAFC;color:#64748B;} .ns-notstarted .status-dot{background:#94A3B8;}
+  .ns-despriorizado{background:#FAF5FF;color:#7C3AED;} .ns-despriorizado .status-dot{background:#7C3AED;}
+
+
+  /* NARR DESC improvements */
+  .narr-ben-line{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.5;color:var(--text-2);margin-bottom:3px;}
+  .narr-ben-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--rd-blue-light);color:var(--rd-blue);white-space:nowrap;flex-shrink:0;}
+  .narr-oportunidade{margin-top:8px;font-size:12px;line-height:1.5;color:var(--text-2);}
+  .narr-oportunidade-top{margin-top:0;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+  .narr-oportunidade strong{color:var(--text);}
+
+  /* DELIVERY row header */
+  .delivery-row-header{background:#F7F9FC !important;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-3);padding:7px 20px;}
+  .delivery-row-header:hover{background:#F7F9FC !important;}
+  .delivery-row-header div{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-3);}
+
+  /* KEY delivery highlight */
+
+  .delivery-key-dot{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:800;margin-left:6px;vertical-align:middle;flex-shrink:0;}
+  .delivery-key-done .delivery-key-dot{background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;}
+  .delivery-key-pending .delivery-key-dot{background:#FFF7ED;color:#EA580C;border:1px solid #FED7AA;}
+  .delivery-key{border-left:3px solid var(--rd-blue);}
+  .delivery-key-done{background:linear-gradient(90deg,rgba(22,163,74,0.05),transparent) !important;}
+  .delivery-key-done:hover{background:linear-gradient(90deg,rgba(22,163,74,0.09),transparent) !important;}
+  .delivery-key-pending{background:linear-gradient(90deg,rgba(255,90,31,0.05),transparent) !important;}
+  .delivery-key-pending:hover{background:linear-gradient(90deg,rgba(255,90,31,0.09),transparent) !important;}
+
+  
+
+  /* PROJECT SELECTION in sidebar */
+  .proj-select-btn{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;color:var(--text-2);transition:all 0.12s;border:1px solid transparent;background:transparent;width:100%;text-align:left;font-family:"Inter",sans-serif;line-height:1.35;}
+  .proj-select-btn:hover{background:var(--rd-blue-light);color:var(--rd-blue);}
+  .proj-select-btn.selected{background:var(--rd-blue-light);color:var(--rd-blue);border-color:rgba(0,102,255,0.2);font-weight:700;}
+  .proj-select-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--text-3);}
+  .proj-select-name{flex:1;min-width:0;white-space:normal;line-height:1.3;}
+  .proj-select-count{font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;background:var(--rd-blue-light);color:var(--rd-blue);flex-shrink:0;}
+  .proj-select-btn:not(.selected) .proj-select-count{background:var(--bg);color:var(--text-3);}
+  .no-results{text-align:center;padding:60px 20px;color:var(--text-3);}
+  .empty-start{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;text-align:center;color:var(--text-3);min-height:300px;}
+  .empty-start-icon{font-size:48px;margin-bottom:16px;opacity:0.4;display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .empty-start h3{font-size:16px;font-weight:700;color:var(--text-2);margin-bottom:8px;}
+  .empty-start p{font-size:13px;line-height:1.6;max-width:320px;}
+  .no-results p{font-size:14px;font-weight:500;}
+  .hidden{display:none!important;}
+  
+  /* SUBTABLE GROUP HEADER */
+  .subtable-group-header td{background:var(--rd-blue-light)!important;color:var(--rd-blue);font-size:11px;font-weight:700;padding:7px 14px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(0,102,255,0.15)!important;}
+
+
+</style>
+</head>
+
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Ocultar/mostrar filtros">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>
+    </button>
+    <div class="header-logo"><img src="data:image/png;base64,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" alt="RD Station"></div>
+    <div class="header-vdiv"></div>
+    <div class="header-subtitle">GTM Tracker · Time PMM</div>
+    <div class="main-tabs">
+      <button class="main-tab active" id="tab-p1" onclick="switchMainTab('p1')">GTM</button>
+      <button class="main-tab" id="tab-narrativas" onclick="switchMainTab('narrativas')" style="display:none">Narrativas</button>
+    </div>
+  </div>
+    <div class="search-dropdown" id="search-dropdown" style="display:none"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <!-- P1 Filters -->
+    <div id="sidebar-p1">
+      <div class="fblock" id="fb-produto">
+        <div class="fblock-header" onclick="toggleFblock('produto')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Produto</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-produto"><div id="filter-produto"></div></div>
+      </div>
+      <div class="fblock" id="fb-projeto">
+        <div class="fblock-header" onclick="toggleFblock('projeto')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg> Projeto</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-projeto"><div id="filter-projeto"></div></div>
+      </div>
+      <div class="fblock" id="fb-prioridade">
+        <div class="fblock-header" onclick="toggleFblock('prioridade')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Tipo de Ação</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-prioridade"><div id="filter-prioridade"></div></div>
+      </div>
+      <div class="fblock" id="fb-publico">
+        <div class="fblock-header" onclick="toggleFblock('publico')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Público-Alvo</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-publico"><div id="filter-publico"></div></div>
+      </div>
+      <div class="fblock" id="fb-status">
+        <div class="fblock-header" onclick="toggleFblock('status')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Status da Ação</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-status"><div id="filter-status"></div></div>
+      </div>
+      <div class="fblock" id="fb-ano">
+        <div class="fblock-header" onclick="toggleFblock('ano')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Mês/Ano</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-ano"><div id="filter-ano"></div></div>
+      </div>
+      <div class="fc-clear-wrap"><span class="filter-clear" onclick="clearAllFilters()">✕ Limpar filtros</span></div>
+    </div>
+    <!-- Narrativas Filters -->
+    <div id="sidebar-narrativas" class="hidden">
+      <div class="fblock" id="fb-n-impacto">
+        <div class="fblock-header" onclick="toggleFblock('n-impacto')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Impacto</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-n-impacto"><div id="nfilter-impacto"></div></div>
+      </div>
+      <div class="fblock" id="fb-n-alavanca">
+        <div class="fblock-header" onclick="toggleFblock('n-alavanca')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg> Alavanca</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-n-alavanca"><div id="nfilter-alavanca"></div></div>
+      </div>
+      <div class="fblock" id="fb-n-gtm">
+        <div class="fblock-header" onclick="toggleFblock('n-gtm')">
+          <div class="fblock-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Status GTM</div>
+          <svg class="fblock-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="fblock-body" id="fbb-n-gtm"><div id="nfilter-gtm"></div></div>
+      </div>
+      <div class="fc-clear-wrap"><span class="filter-clear" onclick="clearNarrFilters()">✕ Limpar filtros</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- P1 Section -->
+    <div class="p1-section" id="section-p1">
+      <div class="scroll-area"><div class="content" id="content"></div></div>
+    </div>
+    <!-- Narrativas Section -->
+    <div class="narr-section hidden" id="section-narrativas">
+      <div class="narr-scroll" id="narr-list"></div>
+    </div>
+  </div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ── SHEET CONFIG ──────────────────────────────────────────────────────────
+// 1. Substitua 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0 pelo ID real (URL: /spreadsheets/d/ID/edit)
+// 2. A planilha deve estar compartilhada como "Qualquer pessoa com o link"
+const SHEET_ID  = '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0';
+const SHEET_TAB = 'GTM Tracker';
+
+// ── GLOBAL DATA (populado pelo fetch) ─────────────────────────────────────
+var rawData = [];
+var projectDescriptions = {};
+
+// ── PARSER gviz ────────────────────────────────────────────────────────────
+function parseGvizText(text) {
+  var json = text.replace(/^[^\[{]*/, '').replace(/\s*;\s*$/, '');
+  // gviz wraps in google.visualization.Query.setResponse({...});
+  var m = text.match(/setResponse\(([\s\S]+)\)\s*;?\s*$/);
+  if (m) return JSON.parse(m[1]);
+  return JSON.parse(json);
+}
+
+function cellStr(cell) {
+  if (!cell || cell.v === null || cell.v === undefined) return '—';
+  var v = String(cell.v).trim();
+  return v === '' ? '—' : v;
+}
+
+function cellDate(cell) {
+  if (!cell || cell.v === null || cell.v === undefined) return '—';
+  if (cell.f) return cell.f;
+  var s = String(cell.v);
+  // gviz Date(yyyy,m,d) — month is 0-indexed
+  var dm = s.match(/Date\((\d+),(\d+),(\d+)\)/);
+  if (dm) {
+    var y=dm[1], mo=String(parseInt(dm[2])+1).padStart(2,'0'), d=String(dm[3]).padStart(2,'0');
+    return d+'/'+mo+'/'+y;
+  }
+  return s || '—';
+}
+
+// ── LOAD DATA ──────────────────────────────────────────────────────────────
+function loadSheetData() {
+  document.getElementById('content').innerHTML =
+    '<div class="empty-start"><div class="empty-start-icon" style="display:inline-block;animation:spin 1s linear infinite">⏳</div>' +
+    '<h3>Carregando dados...</h3><p>Buscando informações da planilha Google Sheets.</p></div>';
+
+  var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+            '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(SHEET_TAB) + '&headers=2';
+
+  fetch(url)
+    .then(function(r) { if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(function(text) {
+      var parsed = parseGvizText(text);
+      processRows(parsed.table.rows || []);
+    })
+    .catch(function(err) {
+      document.getElementById('content').innerHTML =
+        '<div class="empty-start"><div class="empty-start-icon">⚠️</div>' +
+        '<h3>Erro ao carregar dados</h3>' +
+        '<p>Verifique o SHEET_ID e se a planilha está pública.</p>' +
+        '<p style="margin-top:8px;font-size:11px;color:#94A3B8">'+err.message+'</p></div>';
+    });
+}
+
+function processRows(rows) {
+  var seen = {};
+  rawData = [];
+  var descMap = {};
+
+  rows.forEach(function(row) {
+    var c = row.c || [];
+    var produto   = cellStr(c[0]);
+    var projeto   = cellStr(c[1]);
+    if (produto==='—' && projeto==='—') return;
+    var prio      = cellStr(c[2]);
+    var owner     = cellStr(c[3]);
+    var publico   = cellStr(c[4]);
+    var acao      = cellStr(c[5]);
+    var canal     = cellStr(c[6]);
+    var data      = cellDate(c[7]);
+    var status    = cellStr(c[8]);
+    var kpi       = cellStr(c[9]);
+    var vendas    = cellStr(c[10]);
+    var receita   = cellStr(c[11]);
+    var comp      = cellStr(c[12]);
+    var descricao = cellStr(c[17]); // col R
+
+    // Collect project description (first non-empty per project)
+    if (descricao !== '—' && descricao.length > 5) {
+      if (!descMap[projeto]) descMap[projeto] = descricao;
+      var info = getBracketPrefix(projeto);
+      if (info.prefix) {
+        var bk = '['+info.prefix+']';
+        if (!descMap[bk]) descMap[bk] = descricao;
+      }
+    }
+
+    var key = produto+'|'+projeto+'|'+acao+'|'+canal+'|'+data;
+    if (seen[key]) return;
+    seen[key] = true;
+
+    rawData.push({
+      produto:produto, projeto:projeto, prioridade:prio, owner:owner,
+      publico:publico, acao:acao, canal:canal, data:data, status:status,
+      kpi:kpi, mqls:'—', vendas:vendas, receita:receita, comparacao:comp,
+      tipoAcao: prio==='P1' ? 'GTM Exclusivo (P1)' : 'Narrativas (P1 + P2 + P3)'
+    });
+  });
+
+  projectDescriptions = descMap;
+  rebuildDerived();
+  activeProject = null;
+  window._projMap = {};
+  buildAllFilters();
+  renderContent();
+  buildNarrSidebar();
+}
+
+function rebuildDerived() {
+  data = rawData;
+  allProdutos    = [...new Set(data.map(function(d){return d.produto;}))];
+  allProjects    = [...new Set(data.map(function(d){return d.projeto;}))];
+  allPublico     = [...new Set(data.flatMap(function(d){return d.publico.split('; ');}))];
+  allStatus      = [...new Set(data.map(function(d){return d.status;}))];
+  allMesesAnos   = (function(){
+    var s={},r=[];
+    data.forEach(function(d){
+      var m=d.data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if(m){var l=m[2]+'/'+m[3].slice(2),k=m[3]+m[2];if(!s[l]){s[l]=k;r.push({l:l,k:k});}}
+    });
+    r.sort(function(a,b){return a.k.localeCompare(b.k);});
+    return r.map(function(x){return x.l;});
+  })();
+}
+
+
+// rawData loaded via fetch
+
+
+// projectDescriptions loaded via fetch
+const projectBriefings = {
+  "[Segmentos] RD Station para Construção e Incorporação, módulo RD Marketing":"GTM segmentado para o setor de Construção e Incorporação. A fase de Soft Launch capacitou o time interno de AR e IS/CS. O Launch contempla treinamento ampliado, ativações de produto (Pop-Up, News TCGI, Blog TOTVS), imprensa, WhatsApp e webinar para o mercado.",
+  "RD Vendas (Novas Estratégias de Pré-Vendas)":"Lançamento das novas funcionalidades de Pré-Vendas do RD Vendas, incluindo qualificação com IA, busca e validação de e-mail e enriquecimento de dados. GTM inclui copy de site, webinars, conteúdo social, InApp, newsletter e artigo de blog.",
+  "[Sinergia com TOTVS] Maratona Winthor":"GTM de sinergia com ecossistema TOTVS via webinar para clientes Winthor, apresentando as soluções RD Station integradas.",
+  "RD Atendimento":"Projeto de GTM para o produto RD Atendimento em fase de planejamento. Detalhes das ações em definição.",
+  "Lançamento BSP - Novas vendas":"GTM do lançamento da parceria BSP (Business Solution Partner) com a Meta. Ações de comunicação para base de clientes, parceiros e atualização das páginas com a narrativa BSP — todas concluídas.",
+  "[Add-Ons e Killer Apps] Validador de E-mails":"GTM do Add-On Validador de E-mails, com forte estratégia de e-mail segmentado por perfil de cliente (bounce, volume, bloqueio), InApp, webinar, newsletter e Conecta Comunidade. Várias ações já concluídas com resultados acima da média.",
+  "[IA como copiloto da operação do cliente] MCP":"GTM dos conectores MCP (Model Context Protocol) para RD Marketing e RD Vendas, incluindo webinar, curso de IA, treinamentos internos, página dedicada, vídeo de demo e campanha de automações inteligentes.",
+  "[IA como copiloto da operação do cliente] Conector n8n e Make - RD Vendas":"GTM do conector n8n e Make para o RD Vendas via Newsletter de Produto.",
+  "[IA como copiloto da operação do cliente] Rê | Suporte inteligente ao usuário (todos produtos)":"GTM do lançamento da Rê, assistente de IA de suporte ao usuário, com InApp de lançamento, newsletter e atualização da página de login.",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Compartilhamento de templates de emails entre contas":"GTM do compartilhamento de templates de e-mail entre contas via Newsletter de Produto.",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Linkedin Lead Ads":"GTM do LinkedIn Lead Ads no RD Marketing via Newsletter de Produto.",
+};
+
+const resultadoExecutivo = {
+  "[Segmentos] RD Station para Construção e Incorporação, módulo RD Marketing":{sentiment:"positive",titulo:"Soft launch concluído — fase de Launch em execução",texto:"Os dois treinamentos de soft launch foram concluídos com sucesso, habilitando o time de AR e IS/CS para o segmento de Construção. O Launch está em andamento com múltiplas ações planejadas para junho/2026. A combinação de ativações de produto (Pop-Up, News, Blog TOTVS) com imprensa e webinar de mercado é consistente com GTMs de segmento de alta performance."},
+  "RD Vendas (Novas Estratégias de Pré-Vendas)":{sentiment:"neutral",titulo:"GTM em estruturação — ações majoritariamente não iniciadas",texto:"O projeto tem uma ação concluída (Bootcamp BH para parceiros) e diversas ações planejadas para junho/julho. A estratégia é ampla — webinars, social, InApp, newsletter, blog e e-mail exclusivo — o que exige sequenciamento cuidadoso. Recomenda-se priorizar ações de enablement e InApp antes das ações de mercado."},
+  "[Sinergia com TOTVS] Maratona Winthor":{sentiment:"neutral",titulo:"Ação única planejada para setembro",texto:"Uma ação de webinar para clientes Winthor prevista para 22/09/2026, ainda não iniciada. Canal com histórico positivo de engajamento quando bem segmentado. Sem resultados para análise comparativa neste momento."},
+  "RD Atendimento":{sentiment:"neutral",titulo:"Projeto em fase de planejamento",texto:"Sem ações detalhadas registradas ainda. O projeto está em fase inicial de estruturação. Aguardando definição do plano de GTM para análise comparativa."},
+  "Lançamento BSP - Novas vendas":{sentiment:"positive",titulo:"GTM concluído — todas as ações entregues",texto:"Todas as três ações do GTM BSP foram concluídas: comunicação para base de clientes, comunicação para parceiros e atualização das páginas. O lançamento da parceria BSP com a Meta foi executado de forma completa. Resultados de abertura disponíveis para análise."},
+  "[Add-Ons e Killer Apps] Validador de E-mails":{sentiment:"positive",titulo:"Resultado positivo — KPIs de e-mail e InApp acima da média",texto:"Múltiplas ações concluídas com resultados expressivos: InApp com 13% de conversão por clique, e-mails segmentados com taxas de abertura entre 19-24% (acima da média de mercado de 18-22%), CTRs entre 0,44% e 1,36%. Webinar com nota 4,47/5 de satisfação. Uma ação de InApp ainda em produção para base segmentada. Sentimento geral muito positivo."},
+  "[IA como copiloto da operação do cliente] MCP":{sentiment:"positive",titulo:"GTM bem executado — forte ativação multi-canal",texto:"Webinar, curso de IA, treinamentos internos (time AR e time geral), página de produto e campanha de automações concluídos. Uma ação de vídeo de demonstração ainda em produção. A estratégia multi-canal com foco em habilitação (interna e externa) é a abordagem correta para lançamentos de funcionalidades técnicas como MCP."},
+  "[IA como copiloto da operação do cliente] Conector n8n e Make - RD Vendas":{sentiment:"positive",titulo:"Ação concluída",texto:"Newsletter de Produto enviada em maio/2026. Ação única concluída para este projeto."},
+  "[IA como copiloto da operação do cliente] Rê | Suporte inteligente ao usuário (todos produtos)":{sentiment:"positive",titulo:"GTM concluído — todas as ações entregues",texto:"InApp de lançamento, Newsletter de Produto e atualização da página de login todas concluídas. GTM de lançamento da Rê executado de forma eficiente com três canais complementares."},
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Compartilhamento de templates de emails entre contas":{sentiment:"neutral",titulo:"Ação planejada para junho",texto:"Newsletter de Produto planejada para 18/06/2026. Ação ainda não iniciada — sem resultado para análise."},
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Linkedin Lead Ads":{sentiment:"neutral",titulo:"Ação planejada para junho",texto:"Newsletter de Produto planejada para 18/06/2026. Ação ainda não iniciada — sem resultado para análise."},
+};
+
+const benchmarks = {
+  "Redes Sociais (RD)|Mercado":"pos",
+  "Mensagem de WhatsApp (Parceiros)|Parceiros":"neg",
+  "Webinar (Clientes)|Interno":"neu",
+  "Webinar (Clientes)|Clientes":"neu",
+  "Webinar (Mercado)|Mercado":"neu",
+  "Webinar (Parceiros)|Parceiros":"pos",
+  "Blog Post Lançamentos|Mercado":"neu",
+  "Blog Post Publicação Exclusiva|Clientes; Mercado":"neu",
+  "Blog Post Publicação Exclusiva|Clientes; Parceiros; Mercado":"neu",
+  "RD Conecta - (Publicação na Página)|Clientes; Parceiros":"neu",
+  "E-mail exclusivo (Clientes)|Clientes":"neu",
+  "E-mail exclusivo (Clientes)|Mercado":"pos",
+  "E-mail exclusivo (Parceiros)|Parceiros":"neu",
+  "News (Parceiros)|Parceiros":"neu",
+  "News (Clientes)|Clientes":"neu",
+  "News (Clientes)|Clientes; Parceiros":"neu",
+  "Atualização em site|Interno":"pos",
+  "Atualização em site|Clientes; Parceiros; Mercado":"pos",
+  "InApp Clientes|Clientes":"neu",
+  "News RDCRM|Parceiros":"neg",
+  "Mensagem de WhatsApp (Clientes)|Clientes":"pos",
+  "Treinamento (Interno)|Interno":"pos",
+  "Treinamento (Interno)|Parceiros":"pos",
+  "InApp Clientes|Clientes; Parceiros":"pos",
+  "Vídeo (Clientes)|Clientes; Parceiros":"neu",
+  "Campanha Trimestral (DG Campanhas)|Mercado":"neu",
+  "Social (Linkedin)|Mercado":"neu",
+  "RD Conecta - (Grupo no WhatsApp)|Clientes":"pos",
+};
+
+const narrativas = [
+  {nome:"RD Station como Plataforma",
+   beneficio:"[ Clientes ] Agora a sua operação inteira roda em um único lugar. [ Mercado ] A RD Station entrega todas as ferramentas digitais para você vender mais e melhor, em um só lugar.",
+   oportunidade:"Aumentar cross-sell e retenção ao transformar produtos isolados em uma plataforma integrada.",
+   alavanca:"Expansão | Retenção",impacto:"ALTO",
+   entregas:[
+     {nome:"Identidade visual TOTVS unificada nos produtos",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Nova navegação entre produtos",quarter:"Q3 2026",data:"14/09/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"App integrado CRM + Conversas",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Plataforma de objetos (contatos) — 1ª entrega",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"Plataforma de objetos (contatos) — evolução Q3",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Consulta de contatos entre produtos",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Sessão e login unificado",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"Plano Grátis da RD Station",
+   beneficio:"[ Lançamento ] Descubra a potência do Marketing Contínuo na prática, sem pagar nada. [ Sustentação ] Comece rápido, de graça e evolua no seu ritmo.",
+   oportunidade:"Criar um motor PLG de aquisição, aumentando novos clientes, pipeline de upgrades e adoção multiproduto.",
+   alavanca:"Aquisição",impacto:"ALTO",
+   entregas:[
+     {nome:"RD Marketing Grátis",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Novo empacotamento RD Vendas Grátis",quarter:"Q2 2026",data:"30/04/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"RD Atendimento Grátis",quarter:"Q4 2026",data:"30/10/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"RD Grátis Multiproduto",quarter:"Q1 2027",data:"31/01/2027",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"Add-ons e Killer Apps",
+   beneficio:"[ Clientes ] Uma nova forma de comprar! Evolua o seu produto à medida que você evolui. [ Mercado ] Soluções que se adaptam às suas necessidades de negócio.",
+   oportunidade:"Criar nova camada de monetização dentro da base atual, aumentando ARPA e gerando expansão de receita sem depender de aquisição.",
+   alavanca:"Expansão",impacto:"MÉDIO",
+   entregas:[
+     {nome:"Webphone RD Vendas",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Enriquecimento de dados RD Vendas",quarter:"Q4 2026",data:"30/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Addon de Web push no RD Marketing",quarter:"Q3 2026",data:"30/09/2026",situacao:"Despriorizado",desbloqueia:"Não"},
+     {nome:"Prospecção Ativa / Searching RD Vendas",quarter:"Q4 2026",data:"30/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Canal de voz RD Conversas",quarter:"Q2 2027",data:"30/06/2027",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Add-on de limites de disparo de emails",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+   ]},
+  {nome:"IA como copiloto da operação do cliente",
+   beneficio:"[ Geral ] Na RD Station, a IA trabalha do jeito que você precisa. Do jeito que você gosta. A RD entra na Era Agêntica, com Copiloto interno, Conectores AI (MCP) e Construtor de Agentes.",
+   oportunidade:"IA cria três impactos: aumento de produtividade do cliente, diferenciação competitiva e novas oportunidades de monetização.",
+   alavanca:"Retenção | Expansão",impacto:"ALTO",
+   entregas:[
+     {nome:"Modelos de monetização de IA",quarter:"Q2 2026",data:"08/05/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Rê da RD — Suporte inteligente ao usuário",quarter:"Q2 2026",data:"07/05/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"RD Agent Builder",quarter:"Q3 2026",data:"05/08/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Conectores AI / MCPs — RD Vendas",quarter:"Q2 2026",data:"30/05/2026",situacao:"Sob atenção 🟡",desbloqueia:"Sim"},
+     {nome:"Rê — Recomendação de Respostas ao Operador",quarter:"Q2 2026",data:"05/05/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Rê — Preenchimento de Campos RD Vendas",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Conectores AI / MCPs — RD Marketing",quarter:"Q3 2026",data:"30/09/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"RD Agent Builder — Templates de Agentes",quarter:"Q4 2026",data:"30/10/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Novos modelos de propensão",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"Parceira Oficial Meta (BSP)",
+   beneficio:"[ Clientes ] RD Conversas agora é parceira oficial Meta. Performance melhorada e acesso a betas desbloqueado! Reforça proximidade com a Meta e abre benefícios diretos para clientes.",
+   oportunidade:"Aumenta significativamente nossa credibilidade e atratividade no mercado, reforçando proximidade com a Meta.",
+   alavanca:"Expansão | Retenção",impacto:"ALTO",
+   entregas:[
+     {nome:"Motor BSP RD Station",quarter:"Q2 2026",data:"30/04/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Habilitar Novas Vendas no BSP",quarter:"Q2 2026",data:"30/04/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Migrar Clientes para o BSP",quarter:"Q4 2026",data:"30/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"RD Conversas → RD Atendimento (Módulo de Tickets)",
+   beneficio:"[ Clientes ] RD Conversas evolui pra entrar de cabeça no segmento de Atendimento, com todo o necessário pra sua operação rodar de forma estruturada. [ Mercado ] RD Station oferece soluções de Marketing, Vendas e Atendimento.",
+   oportunidade:"Expansão de TAM e fortalecimento da narrativa de pós-vendas. Abre diálogo com persona de Tecnologia.",
+   alavanca:"Expansão | Retenção",impacto:"ALTO",
+   entregas:[
+     {nome:"Transcrição de áudio",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Sugestão de resposta no Chat",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Gestão de Tickets / Transformação de conversa",quarter:"Q3 2026",data:"31/07/2026",situacao:"Voando 🚀",desbloqueia:"Sim"},
+     {nome:"Habilidade de conexão Assistentes IA com API externa",quarter:"Q3 2026",data:"30/06/2026",situacao:"Despriorizado",desbloqueia:"Sim"},
+     {nome:"Habilidade de saída flexível nos Assistentes de IA",quarter:"Q4 2025",data:"31/10/2025",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Configuração de limites de atendimento simultâneo",quarter:"Q1 2026",data:"30/01/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Configuração de horário de atendimento por setor",quarter:"Q1 2026",data:"30/01/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Configuração de pesquisa CSAT",quarter:"Q2 2026",data:"30/06/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Dashboard de resultado CSAT",quarter:"Q2 2026",data:"30/06/2026",situacao:"Entregue",desbloqueia:"Não"},
+   ]},
+  {nome:"Chat Commerce",
+   beneficio:"[ Geral ] Seus canais de atendimento trazem dinheiro. Expande o papel do RD Conversas de eficiência operacional para também atuar em geração de receita.",
+   oportunidade:"Abrir um novo eixo de valor ao transformar conversas em canal de vendas, aumentando aderência em Varejo, eCommerce e Serviços.",
+   alavanca:"Expansão | Aquisição",impacto:"MÉDIO",
+   entregas:[
+     {nome:"Chat Commerce",quarter:"Q2 2027",data:"28/05/2027",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"RD Pagamentos (Jornada Integrada de Pagamentos)",
+   beneficio:"[ Clientes ] Agora você vende, cobra e recebe sem sair da RD Station. [ Mercado ] Transforme as interações dos seus clientes em dinheiro com o RD Pagamentos.",
+   oportunidade:"Criar nova linha de receita transacional via pagamentos, promovendo maior controle da jornada comercial.",
+   alavanca:"Nova Receita",impacto:"ALTO",
+   entregas:[
+     {nome:"Suri Shop operando com TOTVS Pay",quarter:"Q2 2026",data:"31/05/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Link de pagamento disponível na interface RD Pagamentos",quarter:"Q3 2026",data:"30/09/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Link de pagamento disponível em produto RD core",quarter:"Q4 2026",data:"31/12/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+   ]},
+  {nome:"Sinergia com TOTVS",
+   beneficio:"RD Station integrado ao ecossistema TOTVS. Expandir a presença da RD Station dentro do ecossistema através de integrações nativas com sistemas estratégicos, especialmente o ERP Protheus.",
+   oportunidade:"Aproveitar a base instalada e os canais do ecossistema TOTVS para ampliar aquisição de clientes e expandir atuação em novos segmentos.",
+   alavanca:"Aquisição",impacto:"MÉDIO",
+   entregas:[
+     {nome:"RD Marketing Construção",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"RD Marketing Educação",quarter:"Q3 2026",data:"30/09/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"Melhorias em Propostas RD Vendas (ERP Protheus)",quarter:"Q4 2025",data:"31/12/2025",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Integração com ERP Protheus - RD Vendas",quarter:"Q4 2025",data:"31/12/2025",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"RD Marketing Saúde",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+   ]},
+  {nome:"RD Vendas — Novas Estratégias de Pré-Vendas",
+   beneficio:"[ Clientes ] RD Station CRM evolui para RD Vendas, incorporando a jornada de pré-vendas e vendas. Inteligência comercial de ponta a ponta. [ Mercado ] RD Vendas transforma processos manuais em uma máquina de vendas escalável e previsível.",
+   oportunidade:"Aumentar a captação de valor do CRM possibilitando novas estratégias de venda.",
+   alavanca:"Aquisição",impacto:"ALTO",
+   entregas:[
+     {nome:"Questionários p/ Qualificação",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Qualificação com pontuação",quarter:"Q2 2026",data:"17/04/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Busca e Validação de E-mail",quarter:"Q1 2026",data:"28/02/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"Enriquecimento de dados de empresa",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"IA para Negociações no CRM",quarter:"Q2 2026",data:"—",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Passagem de Bastão e Agendamento nativo",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Addon: Prospecção Ativa e Enriquecimento de Dados",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Tarefas Automáticas",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Relatórios básicos de pré-vendas",quarter:"Q4 2026",data:"31/10/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Roteamento automatizado dos Leads",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+   ]},
+  {nome:"Extensão das Integrações e Personalização do RD Vendas",
+   beneficio:"Expandir os casos de uso do RD Vendas através de integrações e hiperpersonalização para suportar cenários mais complexos de operação comercial.",
+   oportunidade:"Aumentar retenção e valor percebido do RD Vendas ao ampliar casos de uso, permitindo integrações com ERPs e maior capacidade de personalização.",
+   alavanca:"Retenção",impacto:"MÉDIO",
+   entregas:[
+     {nome:"Propostas com foco em integração com ERP",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"APIs e Webhooks",quarter:"Q2 2026",data:"30/06/2026",situacao:"Despriorizado",desbloqueia:"Não"},
+     {nome:"Gestão de visibilidade de novos campos",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"Motor de Chat + Addon de Whats Business",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Objetos Personalizados",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+   ]},
+  {nome:"RD Marketing para Operações Complexas",
+   beneficio:"[ Cliente ] O RD Marketing mais integrado com ferramentas e mais customizável que você já viu. [ Mercado ] Para a sua operação de marketing sofisticada e multiferramental.",
+   oportunidade:"Aumentar retenção de clientes com operações de marketing mais sofisticadas e ampliar potencial de expansão.",
+   alavanca:"Retenção | Expansão",impacto:"MÉDIO",
+   entregas:[
+     {nome:"Web personalization de campos do formulário",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Performance de canais",quarter:"Q2 2026",data:"30/05/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Insights de IA para Performance de Canais",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Web personalization de Landing Pages",quarter:"Q2 2026",data:"30/06/2026",situacao:"On track 👍🏻",desbloqueia:"Sim"},
+     {nome:"Integração nativa Pipedrive",quarter:"Q2 2026",data:"31/05/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"Integração Sandbox Salesforce",quarter:"Q2 2026",data:"30/05/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+   ]},
+  {nome:"Hiperpersonalização e Novos Canais no RD Marketing",
+   beneficio:"Evoluir o RD Marketing para suportar operações de marketing mais sofisticadas, com maior capacidade de personalização, inteligência de canais e integração com ferramentas estratégicas.",
+   oportunidade:"Fortalecer retenção de clientes de maior ticket e abrir novas oportunidades de expansão ao oferecer capacidades avançadas.",
+   alavanca:"Retenção | Expansão",impacto:"MÉDIO",
+   entregas:[
+     {nome:"Variáveis SMS",quarter:"Q1 2026",data:"31/03/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Segmentação SMS",quarter:"Q3 2026",data:"31/08/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"SMS na timeline do lead",quarter:"Q4 2026",data:"31/10/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Addon Validador de Email",quarter:"Q2 2026",data:"31/05/2026",situacao:"Entregue",desbloqueia:"Sim"},
+     {nome:"LinkedIn Lead Ads",quarter:"Q2 2026",data:"15/05/2026",situacao:"On track 👍🏻",desbloqueia:"Não"},
+     {nome:"Compartilhamento de templates de emails entre contas",quarter:"Q2 2026",data:"15/05/2026",situacao:"Entregue",desbloqueia:"Não"},
+     {nome:"Conversão via Redes Sociais",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Insights de Mídia Paga",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"IA na Automação",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Importação de fontes no Editor",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Nova tela de modelos de fluxos de Automação",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Exportar e Importar Landing Pages",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+     {nome:"Converter e Qualificar leads por WPP",quarter:"Q4 2026",data:"31/12/2026",situacao:"Not Started 🔜",desbloqueia:"Sim"},
+     {nome:"Compartilhamento de fluxos de Automação",quarter:"Q3 2026",data:"30/09/2026",situacao:"Not Started 🔜",desbloqueia:"Não"},
+   ]},
+];
+
+// ── CONFIG ────────────────────────────────────────────────────────────────
+const narrativaMap={
+  "RD Vendas (Novas Estratégias de Pré-Vendas)":"RD Vendas — Novas Estratégias de Pré-Vendas",
+  "[Sinergia com TOTVS] Maratona Winthor":"Sinergia com TOTVS",
+  "[Sinergia com TOTVS]":"Sinergia com TOTVS","[RD Pagamentos]":"RD Pagamentos (Jornada Integrada de Pagamentos)","[RD Pagamentos] Lançamento do RD Pagamentos":"RD Pagamentos (Jornada Integrada de Pagamentos)",
+  "[Add-Ons e Killer Apps] Validador de E-mails":"Add-ons e Killer Apps",
+  "[Add-Ons e Killer Apps]":"Add-ons e Killer Apps",
+  "[IA como copiloto da operação do cliente] MCP":"IA como copiloto da operação do cliente",
+  "[IA como copiloto da operação do cliente] Conector n8n e Make - RD Vendas":"IA como copiloto da operação do cliente",
+  "[IA como copiloto da operação do cliente] Rê | Suporte inteligente ao usuário (todos produtos)":"IA como copiloto da operação do cliente",
+  "[IA como copiloto da operação do cliente]":"IA como copiloto da operação do cliente",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Compartilhamento de templates de emails entre contas":"Hiperpersonalização e Novos Canais no RD Marketing",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Linkedin Lead Ads":"Hiperpersonalização e Novos Canais no RD Marketing",
+  "[Hiperpersonalização e Novos Canais no RD Marketing]":"Hiperpersonalização e Novos Canais no RD Marketing",
+};
+
+const projectEmojis={
+  "[Segmentos] RD Station para Construção e Incorporação, módulo RD Marketing":"🏗️",
+  "RD Vendas (Novas Estratégias de Pré-Vendas)":"⚡",
+  "[Sinergia com TOTVS] Maratona Winthor":"🤝","[Sinergia com TOTVS]":"🤝",
+  "RD Atendimento":"💬",
+  "Lançamento BSP - Novas vendas":"📡",
+  "[Add-Ons e Killer Apps] Validador de E-mails":"✉️","[Add-Ons e Killer Apps]":"✉️",
+  "[IA como copiloto da operação do cliente] MCP":"🤖","[IA como copiloto da operação do cliente]":"🤖",
+  "[IA como copiloto da operação do cliente] Conector n8n e Make - RD Vendas":"🔗",
+  "[IA como copiloto da operação do cliente] Rê | Suporte inteligente ao usuário (todos produtos)":"✨",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Compartilhamento de templates de emails entre contas":"📋",
+  "[Hiperpersonalização e Novos Canais no RD Marketing] Linkedin Lead Ads":"💼",
+  "[Hiperpersonalização e Novos Canais no RD Marketing]":"📋",
+  "[Segmentos]":"🏗️","[RD Pagamentos] Lançamento do RD Pagamentos":"💳","[RD Pagamentos]":"💳",
+};
+const productColorClass={Marketing:"prod-marketing",Vendas:"prod-vendas",Atendimento:"prod-atendimento",Plataforma:"prod-plataforma",Pagamentos:"prod-pagamentos","Multiproduto - Narrativas":"prod-multiproduto"};
+const productIconClass={Marketing:"icon-marketing",Vendas:"icon-vendas",Atendimento:"icon-atendimento",Plataforma:"icon-plataforma",Pagamentos:"icon-pagamentos","Multiproduto - Narrativas":"icon-multiproduto"};
+const statusClass={"Planejado":"s-planejado","Em produção":"s-em-producao","Concluído":"s-concluido","Não iniciado":"s-nao-iniciado","Atrasado":"s-atrasado","Despriorizado":"s-despriorizado"};
+const statusColors={"Planejado":"#2563EB","Em produção":"#EA580C","Concluído":"#16A34A","Não iniciado":"#94A3B8","Atrasado":"#DC2626","Despriorizado":"#7C3AED"};
+const productColors={Marketing:"#0066FF",Vendas:"#16A34A",Atendimento:"#EA580C",Plataforma:"#7C3AED",Pagamentos:"#DC2626","Multiproduto - Narrativas":"#0891B2","Pagamentos":"#DC2626"};
+
+// ── DEDUP & ENRICH DATA ───────────────────────────────────────────────────
+var data=[];
+var allProdutos=[],allProjects=[],allPublico=[],allStatus=[],allMesesAnos=[];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+var activeProject=null;
+var sidebarOpen=true;
+var activeMainTab="p1";
+var filters={produto:[],projeto:[],prioridade:[],publico:[],status:[],mesano:[]};
+var nFilters={impacto:[],alavanca:[],gtm:[]};
+
+// ── BRACKET HELPERS ───────────────────────────────────────────────────────
+function getBracketPrefix(proj){
+  var m=proj.match(/^\[([^\]]+)\]\s*(.*)/);
+  return m?{prefix:m[1].trim(),sub:m[2].trim()}:{prefix:null,sub:proj};
+}
+
+function getTabKey(proj,produto){
+  if(produto==="Multiproduto - Narrativas"){
+    var info=getBracketPrefix(proj);
+    return info.prefix?"["+info.prefix+"]":proj;
+  }
+  return proj;
+}
+
+function getAllTabKeys(){
+  var seen2={};var keys=[];
+  data.forEach(function(r){
+    var k=getTabKey(r.projeto,r.produto);
+    if(!seen2[k]){seen2[k]=true;keys.push(k);}
+  });
+  return keys;
+}
+
+function getRowsForTab(tabKey){
+  // Check if tabKey is a consolidated bracket label
+  var map=window._projMap||{};
+  if(map[tabKey]&&map[tabKey].length){
+    return data.filter(function(r){return map[tabKey].includes(r.projeto);});
+  }
+  return data.filter(function(r){
+    return getTabKey(r.projeto,r.produto)===tabKey||r.projeto===tabKey;
+  });
+}
+
+function getTabProduct(tabKey){
+  var rows=getRowsForTab(tabKey);
+  return rows.length?rows[0].produto:"";
+}
+
+// ── FILTER HELPERS ────────────────────────────────────────────────────────
+
+function applyFiltersExcept(rows, exceptKey){
+  return rows.filter(function(r){
+    if(exceptKey!=="produto"&&filters.produto.length&&!filters.produto.includes(r.produto))return false;
+    if(exceptKey!=="prioridade"&&filters.prioridade.length&&!filters.prioridade.includes(r.tipoAcao))return false;
+    if(exceptKey!=="publico"&&filters.publico.length&&!filters.publico.some(function(p){return r.publico.includes(p);}))return false;
+    if(exceptKey!=="status"&&filters.status.length&&!filters.status.includes(r.status))return false;
+    if(exceptKey!=="mesano"&&filters.mesano.length){
+      var dtm=r.data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      var rMa=dtm?dtm[2]+"/"+dtm[3].slice(2):null;
+      if(!rMa||!filters.mesano.includes(rMa))return false;
+    }
+    return true;
+  });
+}
+
+function applyFilters(rows){
+  return rows.filter(function(r){
+    if(filters.produto.length&&!filters.produto.includes(r.produto))return false;
+    if(filters.projeto.length){
+      var map=window._projMap||{};
+      var matchProj=filters.projeto.includes(r.projeto)||filters.projeto.some(function(label){return map[label]&&map[label].includes(r.projeto);});
+      if(!matchProj)return false;
+    }
+    if(filters.prioridade.length&&!filters.prioridade.includes(r.tipoAcao))return false;
+    if(filters.publico.length&&!filters.publico.some(function(p){return r.publico.includes(p);}))return false;
+    if(filters.status.length&&!filters.status.includes(r.status))return false;
+    if(filters.mesano.length){
+      var dtm=r.data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      var rMesAno=dtm?dtm[2]+"/"+dtm[3].slice(2):null;
+      if(!rMesAno||!filters.mesano.includes(rMesAno))return false;
+    }
+    return true;
+  });
+}
+
+function isProjectConcluido(proj){
+  var rows=data.filter(function(d){return d.projeto===proj;});
+  return rows.length>0&&rows.every(function(d){return d.status==="Concluído"||d.status==="Despriorizado";});
+}
+
+function isTabConcluido(tabKey){
+  var rows=getRowsForTab(tabKey);
+  return rows.length>0&&rows.every(function(r){return r.status==="Concluído"||r.status==="Despriorizado";});
+}
+
+function getVisibleTabKeys(){
+  var filtered=applyFilters(data);
+  var allKeys=getAllTabKeys();
+  var result=allKeys.filter(function(key){
+    var rows=getRowsForTab(key);
+    return rows.some(function(r){return filtered.includes(r);});
+  });
+
+  return result;
+}
+
+function getProjectProduct(proj){return(data.find(function(r){return r.projeto===proj;})||{}).produto||"";}
+
+// ── BADGE HELPERS ─────────────────────────────────────────────────────────
+function statusBadge(s){var c=statusClass[s]||"s-nao-iniciado";return'<span class="status-badge '+c+'"><span class="status-dot"></span>'+s+"</span>";}
+
+function perfBadge(r){
+  if(!r.kpi||r.kpi==="—"||r.kpi==="-")return'<span class="perf-badge perf-na">—</span>';
+  var key=r.canal+"|"+r.publico;
+  var bench=benchmarks[key];
+  if(!bench)return'<span class="perf-badge perf-na">—</span>';
+  var lbl={pos:"↑ Positivo",neu:"→ Neutro",neg:"↓ Atenção"};
+  var elbl={pos:"↑ Tend. positiva",neu:"→ Tend. neutra",neg:"↓ Risco"};
+  var cls={pos:"perf-pos",neu:"perf-neu",neg:"perf-neg"};
+  if(r.status!=="Concluído")return'<span class="perf-badge '+cls[bench]+'" style="opacity:0.55">'+elbl[bench]+"</span>";
+  return'<span class="perf-badge '+cls[bench]+'">'+lbl[bench]+"</span>";
+}
+
+// ── TABLE BUILDERS ────────────────────────────────────────────────────────
+function buildRow(r){
+  return'<tr><td><div class="action-name">'+r.acao+'</div></td><td><span class="channel-tag" title="'+r.canal+'">'+r.canal+'</span></td><td><span class="audience-tag">'+r.publico+'</span></td><td><div class="date-cell">📅 '+r.data+'</div></td><td>'+statusBadge(r.status)+'</td><td><div class="kpi-cell">'+r.kpi+'</div></td><td>'+perfBadge(r)+'</td></tr>';
+}
+
+function buildTableGrouped(rows,tabKey){
+  if(!rows.length)return'<div class="empty-state">Nenhuma ação encontrada com os filtros selecionados.</div>';
+  var product=getTabProduct(tabKey);
+  var isMP=product==="Multiproduto - Narrativas"&&tabKey.startsWith("[");
+  var header='<table><thead><tr><th>Ação de GTM</th><th>Canal</th><th>Público-Alvo</th><th>Data Prevista</th><th>Status</th><th>Resultado / KPI</th><th>Comparativo</th></tr></thead><tbody>';
+  if(!isMP)return header+rows.map(buildRow).join("")+'</tbody></table>';
+  // Group by sub-name
+  var groups={};var order=[];
+  rows.forEach(function(r){
+    var info=getBracketPrefix(r.projeto);
+    var sub=info.sub||r.projeto;
+    if(!groups[sub]){groups[sub]=[];order.push(sub);}
+    groups[sub].push(r);
+  });
+  if(order.length<=1)return header+rows.map(buildRow).join("")+'</tbody></table>';
+  var html=header;
+  order.forEach(function(sub){
+    html+='<tr class="subtable-group-header"><td colspan="7">'+(sub||"—")+'</td></tr>';
+    groups[sub].forEach(function(r){html+=buildRow(r);});
+  });
+  return html+'</tbody></table>';
+}
+
+// ── KPI CARDS ─────────────────────────────────────────────────────────────
+function buildKPICards(rows){
+  var total=rows.length,concluido=rows.filter(function(r){return r.status==="Concluído";}).length;
+  var emProd=rows.filter(function(r){return r.status==="Em produção";}).length;
+  var atrasado=rows.filter(function(r){return r.status==="Atrasado";}).length;
+  var aberto=rows.filter(function(r){return r.status!=="Concluído"&&r.status!=="Despriorizado";}).length;
+  var pct=total>0?Math.round(concluido/total*100):0;
+  return'<div class="kpi-row"><div class="kpi-card"><div class="kpi-label">Total de Ações</div><div class="kpi-value">'+total+'</div><div class="kpi-sub">ações GTM</div></div><div class="kpi-card"><div class="kpi-label">Concluídas</div><div class="kpi-value" style="color:#16A34A">'+concluido+'</div><div class="kpi-sub">finalizadas</div><div class="kpi-progress"><div class="kpi-progress-bar" style="width:'+pct+'%"></div></div></div><div class="kpi-card"><div class="kpi-label">Em Aberto</div><div class="kpi-value" style="color:#0066FF">'+aberto+'</div><div class="kpi-sub">para concluir</div></div><div class="kpi-card"><div class="kpi-label">Em Produção</div><div class="kpi-value" style="color:#EA580C">'+emProd+'</div><div class="kpi-sub">em andamento</div></div><div class="kpi-card"><div class="kpi-label">Atrasadas</div><div class="kpi-value" style="color:#DC2626">'+atrasado+'</div><div class="kpi-sub">'+pct+'% concluído</div></div></div>';
+}
+
+function buildResultadosSection(rows){
+  // ── Funnel: scan all KPI values for MQL/SAL/OPP/WON numbers ─────────
+  var funnel={MQL:0,SAL:0,OPP:0,WON:0};
+  var hasFunnel=false;
+  rows.forEach(function(r){
+    var kpi=(r.kpi||"")+" "+(r.mqls||"")+" "+(r.vendas||"")+" "+(r.receita||"");
+    ["MQL","SAL","OPP","WON"].forEach(function(stage){
+      var m=kpi.match(new RegExp("(\\d+[\\.,]?\\d*)\\s*"+stage,"i"));
+      if(m){
+        var n=parseFloat(m[1].replace(",","."));
+        if(!isNaN(n)&&n>0){funnel[stage]+=n;hasFunnel=true;}
+      }
+    });
+  });
+
+  // ── Build funnel display string ───────────────────────────────────────
+  var funnelSteps=["MQL","SAL","OPP","WON"];
+  var funnelParts=[];
+  if(hasFunnel){
+    funnelSteps.forEach(function(s){
+      if(funnel[s]>0){
+        var n=Number.isInteger(funnel[s])?funnel[s]:funnel[s].toFixed(1);
+        funnelParts.push('<span class="funnel-step">'+n+' '+s+'</span>');
+      }
+    });
+  }
+  var funnelHtml=hasFunnel
+    ?funnelParts.join('<span class="funnel-arrow"> &rsaquo; </span>')
+    :'<span class="funnel-empty">Sem dados de funil disponíveis</span>';
+
+  // ── Vendas / comparativo ──────────────────────────────────────────────
+  var vendasQ=rows.filter(function(r){return r.vendas&&r.vendas!=="—";}).length;
+  var compRows=rows.filter(function(r){return r.comparacao&&r.comparacao!=="—"&&r.comparacao;});
+  var hasVendas=vendasQ>0;
+  var thermText=compRows.length>0?compRows.map(function(r){return r.comparacao;}).join(" · "):"Sem dados de comparação disponíveis para este projeto ainda.";
+  var thermColor=compRows.length>0?"#0D1B2A":"#94A3B8";
+
+  return'<div class="resultados-section"><div class="resultados-header"><h3>📊 Resultados do Projeto</h3></div><div class="resultados-grid">'+
+    '<div class="res-card"><div class="res-label">Funil</div><div class="res-funnel">'+funnelHtml+'</div></div>'+
+    '<div class="res-card"><div class="res-label">Resultado em Vendas</div><div class="res-value" style="color:'+(hasVendas?"#16A34A":"#94A3B8")+'">'+ vendasQ+'</div><div class="res-note">'+(hasVendas?"ações com resultado de vendas":"Aguardando resultado")+'</div></div>'+
+    '<div class="res-card res-card-wide"><div class="res-label">Comparativo de Resultado</div><div class="res-comparativo" style="color:'+thermColor+'">'+ thermText+'</div></div>'+
+  '</div></div>';
+}
+
+function buildResultado(tabKey){
+  var res=resultadoExecutivo[tabKey];
+  if(!res)return"";
+  var conf={positive:{cls:"sentiment-positive",icon:"✅"},neutral:{cls:"sentiment-neutral",icon:"⚠️"},negative:{cls:"sentiment-negative",icon:"🔴"}};
+  var s=conf[res.sentiment]||conf.neutral;
+  return'<div class="resultado-wrap"><div class="resultado-header"><h3>📋 Resumo Executivo de Resultados</h3><span class="ri-tag">Análise comparativa</span></div><div class="resultado-body"><div class="resultado-sentiment '+s.cls+'"><div class="sentiment-icon">'+s.icon+'</div><div class="sentiment-text"><h4>'+res.titulo+'</h4><p>'+res.texto+'</p></div></div></div></div>';
+}
+
+function buildPBI(){
+  return'<div class="pbi-wrap"><div class="pbi-header"><h3>📈 Dashboard de Resultados</h3><span class="pbi-badge-wip"><span class="pbi-dot"></span>Integração em andamento</span></div><div class="pbi-body"><div class="pbi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg></div><div class="pbi-msg"><h4>Gráfico Power BI</h4><p>Este módulo receberá o embed do relatório Power BI assim que a integração for concluída.</p></div><div class="pbi-progress-outer"><div class="pbi-progress-inner"></div></div></div></div>';
+}
+
+// ── RENDER CONTENT ────────────────────────────────────────────────────────
+function formatBeneficio(text){
+  if(!text)return"";
+  var parts=text.split(/(?=\[)/);
+  var lines=parts.map(function(l){return l.trim();}).filter(Boolean);
+  if(lines.length<=1&&!text.startsWith("["))return'<div class="narr-ben-line">'+text+'</div>';
+  return lines.map(function(l){
+    var m=l.match(/^\[([^\]]+)\]\s*(.*)/s);
+    if(m){var tag=m[1].trim();var body=m[2].replace(/\n/g," ").trim();return'<div class="narr-ben-line"><span class="narr-ben-tag">'+tag+'</span> '+body+"</div>";}
+    var c=l.replace(/\n/g," ").trim();
+    return c?'<div class="narr-ben-line">'+c+"</div>":"";
+  }).filter(Boolean).join("");
+}
+
+function renderContent(){
+  var tabKey=activeProject;
+  if(!tabKey){
+    document.getElementById("content").innerHTML=
+      '<div class="empty-start">'+
+        '<div class="empty-start-icon">📋</div>'+
+        '<h3>Selecione um projeto</h3>'+
+        '<p>Use as abas acima ou os filtros no menu lateral para encontrar um projeto.</p>'+
+      '</div>';
+    return;
+  }
+  var allRows=getRowsForTab(tabKey);
+  var filteredRows=applyFilters(allRows);
+  var product=getTabProduct(tabKey);
+  var info=getBracketPrefix(tabKey);
+  var displayName=(info.prefix&&tabKey.startsWith("["))?info.prefix:tabKey;
+  if(displayName.length>60)displayName=displayName.substring(0,58)+"…";
+
+  // 1. Try projectDescriptions (from spreadsheet col 17) — first exact match, then bracket key
+  var projDesc=projectDescriptions[tabKey]||"";
+  if(!projDesc){
+    var info2=getBracketPrefix(tabKey);
+    if(info2.prefix)projDesc=projectDescriptions["["+info2.prefix+"]"]||"";
+  }
+  // 2. Fallback to projectBriefings
+  if(!projDesc)projDesc=projectBriefings[tabKey]||"";
+  // 3. For Multiproduto, also enrich with narrativa Oportunidade+Beneficio if no description found
+  if(!projDesc&&product==="Multiproduto - Narrativas"){
+    var narrKey=narrativaMap[tabKey]||null;
+    if(!narrKey)allRows.forEach(function(r){if(!narrKey)narrKey=narrativaMap[r.projeto];});
+    var narr=narrKey?narrativas.find(function(n){return n.nome===narrKey;}):null;
+    if(narr)projDesc='<div class="ph-oportunidade"><strong>Oportunidade:</strong> '+narr.oportunidade+'</div>'+formatBeneficio(narr.beneficio);
+  }
+  // 4. If description contains [ ] tags, format them
+  if(projDesc&&projDesc.includes("[ "))projDesc=formatBeneficio(projDesc);
+
+  document.getElementById("content").innerHTML=
+    '<div class="project-header"><div class="project-icon '+(productIconClass[product]||"")+'">'+(projectEmojis[tabKey]||"📋")+'</div><div class="project-meta"><span class="product-tag '+(productColorClass[product]||"")+'">'+(product||"Projeto")+'</span><h2>'+displayName+'</h2><div class="project-desc">'+projDesc+'</div></div></div>'+
+    buildKPICards(filteredRows)+
+    '<div class="table-wrap"><div class="table-header"><h3>Ações Go-to-Market</h3><span class="action-count">'+filteredRows.length+' '+(filteredRows.length===1?"ação":"ações")+'</span></div>'+buildTableGrouped(filteredRows,tabKey)+'</div>'+
+    buildResultadosSection(filteredRows)+
+    buildResultado(tabKey)+
+    buildPBI();
+}
+
+// ── PROJECT SELECT NAVIGATION ─────────────────────────────────────────────
+
+function onProjSelectChange(val){
+  activeProject=val;
+  
+  renderContent();
+}
+
+
+// ── SIDEBAR & MAIN TAB ────────────────────────────────────────────────────
+function toggleSidebar(){sidebarOpen=!sidebarOpen;document.getElementById("sidebar").classList.toggle("collapsed",!sidebarOpen);}
+function toggleFblock(uid){var fb=document.getElementById("fb-"+uid);if(fb)fb.classList.toggle("collapsed");}
+
+function switchMainTab(tab){
+  activeMainTab=tab;
+  document.getElementById("tab-p1").classList.toggle("active",tab==="p1");
+  document.getElementById("tab-narrativas").classList.toggle("active",tab==="narrativas");
+  document.getElementById("section-p1").classList.toggle("hidden",tab!=="p1");
+  document.getElementById("section-narrativas").classList.toggle("hidden",tab!=="narrativas");
+  document.getElementById("sidebar-p1").classList.toggle("hidden",tab!=="p1");
+  document.getElementById("sidebar-narrativas").classList.toggle("hidden",tab!=="narrativas");
+  if(tab==="narrativas")renderNarrativas();
+}
+
+// ── FILTER BUILDERS ───────────────────────────────────────────────────────
+function buildFilterButtons(cid,values,fk,colorMap){
+  var c=document.getElementById(cid);c.innerHTML="";
+  values.forEach(function(val){
+    var btn=document.createElement("button");
+    btn.className="filter-btn"+(filters[fk].includes(val)?" active":"");
+    var dot=document.createElement("span");dot.className="filter-dot";
+    if(colorMap&&colorMap[val])dot.style.background=colorMap[val];
+    btn.appendChild(dot);btn.appendChild(document.createTextNode(val));
+    btn.onclick=function(){
+      var idx=filters[fk].indexOf(val);
+      if(idx>=0)filters[fk].splice(idx,1);else filters[fk].push(val);
+      buildFilterButtons(cid,values,fk,colorMap);
+      if(fk==="produto")buildProjetoFilter();
+      renderAll();
+    };
+    c.appendChild(btn);
+  });
+}
+
+function buildProjetoFilter(){
+  var activeProdutos=filters.produto.length>0?filters.produto:allProdutos;
+  var visibleRows=data.filter(function(r){return activeProdutos.includes(r.produto);});
+
+  // Consolidate [bracket] groups
+  var seen={};var displayProjs=[];var projMap={};
+  visibleRows.forEach(function(r){
+    var info=getBracketPrefix(r.projeto);
+    var label=info.prefix?"["+info.prefix+"]":r.projeto;
+    if(!seen[label]){seen[label]=true;displayProjs.push(label);projMap[label]=[];}
+    if(!projMap[label].includes(r.projeto))projMap[label].push(r.projeto);
+  });
+  window._projMap=projMap;
+
+  // Apply all OTHER filters to determine which projects have matching actions
+  var otherFiltered=applyFiltersExcept(data,"projeto");
+
+  var c=document.getElementById("filter-projeto");c.innerHTML="";
+  if(!displayProjs.length){
+    c.innerHTML='<div style="padding:6px 10px;font-size:11px;color:var(--text-3)">Nenhum projeto disponível</div>';
+    return;
+  }
+
+  displayProjs.forEach(function(label){
+    var rawProjs=projMap[label]||[label];
+    var matchingRows=otherFiltered.filter(function(r){
+      return rawProjs.includes(r.projeto);
+    });
+    if(!matchingRows.length)return; // hide projects with no matching actions
+
+    var isSelected=activeProject===label;
+    var displayText=label.startsWith("[")&&label.endsWith("]")?label.slice(1,-1):label;
+    var product=getTabProduct(label)||getProjectProduct(rawProjs[0]);
+    var col=productColors[product]||"#94A3B8";
+
+    var btn=document.createElement("button");
+    btn.className="proj-select-btn"+(isSelected?" selected":"");
+    var dot=document.createElement("span");
+    dot.className="proj-select-dot";
+    dot.style.background=col;
+    var name=document.createElement("span");
+    name.className="proj-select-name";
+    name.textContent=displayText;
+    var count=document.createElement("span");
+    count.className="proj-select-count";
+    count.textContent=matchingRows.length;
+    btn.appendChild(dot);btn.appendChild(name);btn.appendChild(count);
+    btn.onclick=(function(k){return function(){
+      activeProject=k;
+      buildProjetoFilter();
+      renderContent();
+    };})(label);
+    c.appendChild(btn);
+  });
+
+  // If activeProject no longer visible, clear it
+  var visibleLabels=displayProjs.filter(function(label){
+    var rawProjs=projMap[label]||[label];
+    return otherFiltered.some(function(r){return rawProjs.includes(r.projeto);});
+  });
+  if(activeProject&&!visibleLabels.includes(activeProject)){
+    activeProject=null;
+    renderContent();
+  }
+}
+
+function buildAllFilters(){
+  buildFilterButtons("filter-produto",allProdutos,"produto",productColors);
+  buildProjetoFilter();
+  buildFilterButtons("filter-prioridade",allTiposAcao,"prioridade",{"GTM Exclusivo (P1)":"#0066FF","Narrativas (P1 + P2 + P3)":"#7C3AED"});
+  buildFilterButtons("filter-publico",allPublico,"publico",{});
+  buildFilterButtons("filter-status",allStatus,"status",statusColors);
+  buildFilterButtons("filter-ano",allMesesAnos,"mesano",{});
+}
+
+function clearAllFilters(){filters={produto:[],projeto:[],prioridade:[],publico:[],status:[],mesano:[]};window._projMap={};buildAllFilters();renderAll();}
+
+
+
+function renderAll(){
+  buildProjetoFilter();
+  renderContent();
+}
+
+// ── NARRATIVAS ────────────────────────────────────────────────────────────
+function isGTMReady(narr){var d=narr.entregas.filter(function(e){return e.desbloqueia==="Sim";});return d.length>0&&d.every(function(e){return e.situacao==="Entregue";});}
+function narrativaSituacaoClass(sit){if(sit==="Entregue")return"ns-entregue";if(sit.startsWith("On track"))return"ns-ontrack";if(sit.startsWith("Sob atenção"))return"ns-atencao";if(sit.startsWith("Voando"))return"ns-voando";if(sit==="Despriorizado")return"ns-despriorizado";return"ns-notstarted";}
+
+function buildNarrCard(narr,idx){
+  var hasDesbloq=narr.entregas.some(function(e){return e.desbloqueia==="Sim";});
+  var hasAnyKeyDone=narr.entregas.some(function(e){return e.desbloqueia==="Sim"&&e.situacao==="Entregue";});
+  var allDone=narr.entregas.every(function(e){return e.situacao==="Entregue"||e.situacao==="Despriorizado";});
+  var gtmTotal=hasAnyKeyDone&&allDone;
+  var gtmPartial=hasAnyKeyDone&&!allDone;
+  var gtmBadge=gtmTotal?'<span class="gtm-total-badge">✅ Pronto para GTM — Total</span>':gtmPartial?'<span class="gtm-partial-badge">🟠 Pronto para GTM — Parcial</span>':hasDesbloq?'<span class="gtm-pending-badge">⏳ Aguardando entregas-chave</span>':'<span class="gtm-no-key-badge">— Sem critério definido</span>';
+  var impCls={ALTO:"imp-alto",MÉDIO:"imp-medio",BAIXO:"imp-baixo"}[narr.impacto]||"imp-baixo";
+  var entrTotal=narr.entregas.length;
+  var entrDone=narr.entregas.filter(function(e){return e.situacao==="Entregue";}).length;
+  var pct=entrTotal>0?Math.round(entrDone/entrTotal*100):0;
+  var deliveryRows=narr.entregas.map(function(e){
+    var isKey=e.desbloqueia==="Sim";
+    var isDone=e.situacao==="Entregue";
+    var unlockBadge=isKey?(isDone?'<span class="delivery-unlock-done">🔑 Habilita GTM</span>':'<span class="delivery-unlock-pending">🔑 Habilita GTM — pendente</span>'):"";
+    var sitCls=narrativaSituacaoClass(e.situacao);
+    var sitShort=e.situacao.replace("👍🏻","").replace("🔜","").replace("🚀","").trim();
+    var rowCls="delivery-row"+(isKey?(isDone?" delivery-key delivery-key-done":" delivery-key delivery-key-pending"):"");
+    var dotEl=isKey?'<span class="delivery-key-dot">'+(isDone?"✓":"!")+"</span>":"";
+    return'<div class="'+rowCls+'"><div><div class="delivery-name">'+e.nome+dotEl+'</div>'+unlockBadge+'</div><div class="delivery-quarter">'+e.quarter+'</div><div class="delivery-date">📅 '+e.data+'</div><span class="status-badge '+sitCls+'"><span class="status-dot"></span>'+sitShort+'</span></div>';
+  }).join("");
+  return'<div class="narr-card" id="narr-'+idx+'"><div class="narr-card-header" onclick="toggleNarr('+idx+')"><div class="narr-icon-wrap">'+gtmBadge+'</div><div class="narr-meta"><div class="narr-title-row"><span class="narr-title">'+narr.nome+'</span><span class="narr-impacto '+impCls+'">'+narr.impacto+'</span></div><div class="narr-alavanca">Alavanca: '+narr.alavanca+' · '+entrDone+"/"+entrTotal+" entregas ("+pct+"%)"+'</div><div class="narr-desc"><div class="narr-oportunidade narr-oportunidade-top"><strong>Oportunidade:</strong> '+narr.oportunidade+'</div>'+formatBeneficio(narr.beneficio)+'</div></div><svg class="narr-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></div><div class="narr-deliveries"><div class="narr-deliveries-header"><span>Entregas ('+entrTotal+')</span></div><div class="delivery-row delivery-row-header"><div>Entrega</div><div>Quarter</div><div>Data Prevista</div><div>Status</div></div>'+deliveryRows+'</div></div>';
+}
+
+function toggleNarr(idx){var card=document.getElementById("narr-"+idx);card.classList.toggle("open");}
+
+function getFilteredNarrativas(){
+  var list=[...narrativas];
+  if(nFilters.impacto.length)list=list.filter(function(n){return nFilters.impacto.includes(n.impacto);});
+  if(nFilters.alavanca.length)list=list.filter(function(n){return nFilters.alavanca.some(function(a){return n.alavanca.includes(a);});});
+  if(nFilters.gtm.includes("Pronto para GTM — Total"))list=list.filter(function(n){var hk=n.entregas.some(function(e){return e.desbloqueia==="Sim"&&e.situacao==="Entregue";});var ad=n.entregas.every(function(e){return e.situacao==="Entregue"||e.situacao==="Despriorizado";});return hk&&ad;});
+  if(nFilters.gtm.includes("Pronto para GTM — Parcial"))list=list.filter(function(n){var hk=n.entregas.some(function(e){return e.desbloqueia==="Sim"&&e.situacao==="Entregue";});var ad=n.entregas.every(function(e){return e.situacao==="Entregue"||e.situacao==="Despriorizado";});return hk&&!ad;});
+  if(nFilters.gtm.includes("Aguardando"))list=list.filter(function(n){return!n.entregas.some(function(e){return e.desbloqueia==="Sim"&&e.situacao==="Entregue";});});
+  return list;
+}
+
+function renderNarrativas(){
+  var list=getFilteredNarrativas();
+  var container=document.getElementById("narr-list");
+  container.innerHTML=list.length?list.map(function(n,i){return buildNarrCard(n,i);}).join(""):'<div class="no-results"><p>Nenhuma narrativa encontrada.</p></div>';
+}
+
+function buildNarrChips(cid,values,key){
+  var c=document.getElementById(cid);c.innerHTML="";
+  var colorMap={"ALTO":"#DC2626","MÉDIO":"#EA580C","BAIXO":"#94A3B8","Pronto para GTM — Total":"#16A34A","Pronto para GTM — Parcial":"#C2410C","Aguardando":"#94A3B8"};
+  values.forEach(function(val){
+    var btn=document.createElement("button");
+    btn.className="filter-btn"+(nFilters[key].includes(val)?" active":"");
+    var dot=document.createElement("span");dot.className="filter-dot";
+    if(colorMap[val])dot.style.background=colorMap[val];
+    btn.appendChild(dot);btn.appendChild(document.createTextNode(val));
+    btn.onclick=function(){var idx=nFilters[key].indexOf(val);if(idx>=0)nFilters[key].splice(idx,1);else nFilters[key].push(val);buildNarrSidebar();renderNarrativas();};
+    c.appendChild(btn);
+  });
+}
+
+function buildNarrSidebar(){
+  buildNarrChips("nfilter-impacto",["ALTO","MÉDIO","BAIXO"],"impacto");
+  var alavancas=[...new Set(narrativas.flatMap(function(n){return n.alavanca.split(" | ");}))];
+  buildNarrChips("nfilter-alavanca",alavancas,"alavanca");
+  buildNarrChips("nfilter-gtm",["Pronto para GTM — Total","Pronto para GTM — Parcial","Aguardando"],"gtm");
+}
+function clearNarrFilters(){nFilters={impacto:[],alavanca:[],gtm:[]};buildNarrSidebar();renderNarrativas();}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+
+
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+if (SHEET_ID === '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0') {
+  document.getElementById('content').innerHTML =
+    '<div class="empty-start"><div class="empty-start-icon">🔧</div>' +
+    '<h3>Configure o SHEET_ID</h3>' +
+    '<p>Localize a variável <strong>SHEET_ID</strong> no início do script e substitua ' +
+    '<code>1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0</code> pelo ID real da sua planilha Google Sheets.</p>' +
+    '<p style="margin-top:8px;font-size:11px;color:#94A3B8">ID fica na URL entre /d/ e /edit</p></div>';
+  buildNarrSidebar();
+} else {
+  loadSheetData();
+}
+
+</script>
+</body>
+</html>
