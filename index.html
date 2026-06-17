@@ -413,7 +413,7 @@
 // ── SHEET CONFIG ──────────────────────────────────────────────────────────
 // 1. Substitua 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0 pelo ID real (URL: /spreadsheets/d/ID/edit)
 // 2. A planilha deve estar compartilhada como "Qualquer pessoa com o link"
-const SHEET_ID  = '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0';
+const 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0  = '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0';
 const SHEET_TAB = 'GTM Tracker';
 
 // ── GLOBAL DATA (populado pelo fetch) ─────────────────────────────────────
@@ -454,7 +454,7 @@ function loadSheetData() {
     '<div class="empty-start"><div class="empty-start-icon" style="display:inline-block;animation:spin 1s linear infinite">⏳</div>' +
     '<h3>Carregando dados...</h3><p>Buscando informações da planilha Google Sheets.</p></div>';
 
-  var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+  var url = 'https://docs.google.com/spreadsheets/d/' + 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0 +
             '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(SHEET_TAB) + '&headers=2';
 
   fetch(url)
@@ -467,7 +467,7 @@ function loadSheetData() {
       document.getElementById('content').innerHTML =
         '<div class="empty-start"><div class="empty-start-icon">⚠️</div>' +
         '<h3>Erro ao carregar dados</h3>' +
-        '<p>Verifique o SHEET_ID e se a planilha está pública.</p>' +
+        '<p>Verifique o 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0 e se a planilha está pública.</p>' +
         '<p style="margin-top:8px;font-size:11px;color:#94A3B8">'+err.message+'</p></div>';
     });
 }
@@ -1286,11 +1286,11 @@ function clearNarrFilters(){nFilters={impacto:[],alavanca:[],gtm:[]};buildNarrSi
 
 
 // ── INIT ──────────────────────────────────────────────────────────────────
-if (SHEET_ID === '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0') {
+if (1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0 === '1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0') {
   document.getElementById('content').innerHTML =
     '<div class="empty-start"><div class="empty-start-icon">🔧</div>' +
-    '<h3>Configure o SHEET_ID</h3>' +
-    '<p>Localize a variável <strong>SHEET_ID</strong> no início do script e substitua ' +
+    '<h3>Configure o 1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0</h3>' +
+    '<p>Localize a variável <strong>1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0</strong> no início do script e substitua ' +
     '<code>1tRsK5NWrxcx9Lu9vw5yaAje-2anRG7s_YmlFcmi9_W0</code> pelo ID real da sua planilha Google Sheets.</p>' +
     '<p style="margin-top:8px;font-size:11px;color:#94A3B8">ID fica na URL entre /d/ e /edit</p></div>';
   buildNarrSidebar();
